@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ZEC QR Doctor</title>
+<style>
+:root{color-scheme:dark;--bg:#101218;--panel:#191d28;--stroke:#303745;--ink:#f3f5fa;--soft:#aeb7c8;--accent:#f9ca66;--ok:#87dec1;--bad:#ffaca6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top right,#242637 0%,var(--bg) 57%);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:clamp(24px,6vw,65px) clamp(14px,4vw,34px)}
+.kicker{color:var(--accent);font-weight:750;letter-spacing:.13em;text-transform:uppercase;font-size:.75rem}h1{font-size:clamp(2.5rem,8vw,4.8rem);line-height:1;margin:.22em 0 .18em;letter-spacing:-.07em}p{color:var(--soft);margin:.4em 0}
+.layout{display:grid;grid-template-columns:1.16fr 1fr;gap:18px;margin:28px 0 20px}@media(max-width:740px){.layout{grid-template-columns:1fr}}
+section{padding:clamp(16px,3vw,24px);border:1px solid var(--stroke);border-radius:18px;background:var(--panel);min-width:0}h2{font-size:1.15rem;margin:0 0 16px}label{display:block;font-weight:650;margin:10px 0 5px}
+textarea,select,button{font:inherit;color:var(--ink);border:1px solid #424b60;border-radius:9px;background:#11141d}textarea{display:block;width:100%;min-height:126px;padding:10px 12px;resize:vertical;overflow-wrap:anywhere;font:14px/1.55 ui-monospace,monospace}select,button{padding:8px 12px}select{width:100%}button{cursor:pointer}button:hover{border-color:var(--accent)}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.go{margin:15px 0;background:var(--accent);color:#21190d;border-color:var(--accent);font-weight:750}
+.samples{display:flex;flex-wrap:wrap;gap:6px}.samples button{font-size:.83rem;padding:6px 9px}.status{font-weight:750;border-radius:8px;padding:8px 10px;background:#252b39;color:var(--soft)}.status.ok{color:var(--ok);background:#18322e}.status.bad{color:var(--bad);background:#412829}
+ul{padding-left:20px;margin:12px 0}.error{color:var(--bad)}.warn{color:var(--accent)}dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:14px 0 0;font-size:.92rem}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}footer{font-size:.85rem;color:var(--soft)}a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">Developer Tools · прототип 01</div><h1>ZEC QR Doctor</h1><p>Пойми, почему платёжный QR не работает, ещё до открытия кошелька. Вставь текст ссылки из QR: проверка выполняется локально.</p></header>
+<div class="layout">
+<section aria-labelledby="src"><h2 id="src">Платёжный запрос ZIP‑321</h2>
+<form id="form"><label for="uri">Ссылка</label><textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" spellcheck="false" maxlength="4096"></textarea>
+<label for="network">Ожидаемая сеть</label><select id="network"><option value="Testnet">Testnet · тестовая сеть</option><option value="Mainnet">Mainnet · основная сеть</option></select>
+<button class="go" type="submit">Проверить запрос</button></form>
+<div class="samples" aria-label="Примеры из спецификации"><button type="button" data-demo="ok">Тестовый пример</button><button type="button" data-demo="wrong">Не та сеть</button><button type="button" data-demo="amount">Ошибочная сумма</button></div>
+</section>
+<section aria-labelledby="out"><h2 id="out">Результат</h2><div id="status" class="status" role="status">Вставь ссылку или выбери пример</div><ul id="issues" hidden></ul><dl id="fields" hidden></dl></section>
+</div>
+<footer>Один получатель, ZEC. Не отправляет средства, не открывает кошелёк и не проверяет баланс или владельца адреса. Импорт картинки QR и проверка в двух кошельках ещё не реализованы. <a href="https://zips.z.cash/zip-0321" target="_blank" rel="noreferrer">Спецификация ZIP‑321</a>.</footer>
+</main>
+<script id="inspector">
+(() => {
+  'use strict';
+  const SPEC_ADDRESS = 'ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez';
+  const sample = 'zcash:' + SPEC_ADDRESS + '?amount=1&memo=VGhpcyBpcyBhIHNpbXBsZSBtZW1vLg';
+  const alphabet = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+  const generators = [0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];
+  const hrpInfo = new Map([['zs',['Mainnet','Sapling',1]],['ztestsapling',['Testnet','Sapling',1]],['u',['Mainnet','Unified',0x2bc830a3]],['utest',['Testnet','Unified',0x2bc830a3]]]);
+  const known = new Set(['address','amount','memo','label','message','req-asset']);
+  const qchar = /^(?:[A-Za-z0-9._~!$'()*+,:;@-]|%[0-9A-Fa-f]{2})*$/;
+  const b64url = /^[A-Za-z0-9_-]*$/;
+  function bechChecksum(hrp, words){
+    let chk = 1;
+    const expanded = [...Array.from(hrp,c=>c.charCodeAt(0)>>5),0,...Array.from(hrp,c=>c.charCodeAt(0)&31),...words];
+    for(const v of expanded){const top=chk>>>25;chk=((chk&0x1ffffff)<<5)^v;for(let i=0;i<5;i++)if((top>>>i)&1)chk^=generators[i];}
+    return chk>>>0;
+  }
+  function classify(addr){
+    if(!/^[A-Za-z0-9]+$/.test(addr))return {error:'Адрес должен состоять из латинских букв и цифр, без пробелов и %-кодирования.'};
+    const lower=addr.toLowerCase(), sep=lower.lastIndexOf('1'), hrp=lower.slice(0,sep), info=hrpInfo.get(hrp);
+    if(info){
+      const [network,type,checksum]=info;
+      if(addr!==lower&&addr!==addr.toUpperCase())return {network,type,error:'В адресе Bech32 нельзя смешивать верхний и нижний регистр.'};
+      const words=Array.from(lower.slice(sep+1),c=>alphabet.indexOf(c));
+      if(words.length<7||words.includes(-1)||bechChecksum(hrp,words)!==checksum)return {network,type,error:'Не сходится контрольная сумма адреса Bech32/Bech32m.'};
+      if(type==='Sapling'&&words.length!==75)return {network,type,error:'Неверная длина адреса Sapling.'};
+      return {network,type,verified:true};
+    }
+    const prefix=addr.slice(0,2);
+    if(new Set(['t1','t3','tm','t2']).has(prefix)){
+      const network=(prefix==='tm'||prefix==='t2')?'Testnet':'Mainnet';
+      if(!/^[1-9A-HJ-NP-Za-km-z]{35}$/.test(addr))return {network,type:'Прозрачный',error:'Неверный формат прозрачного адреса.'};
+      return {network,type:'Прозрачный',verified:false};
+    }
+    return {error:'Не распознан поддерживаемый адрес Zcash для Mainnet или Testnet.'};
+  }
+  function analyze(input, expected='Testnet'){
+    const errors=[], warnings=[], fields={};
+    const out={errors,warnings,fields};
+    const raw=input.trim();
+    if(!raw||raw.length>4096||!raw.startsWith('zcash:')){errors.push('Нужна ссылка, которая начинается с zcash:.');return out;}
+    const [path,query,...extra]=raw.slice(6).split('?');
+    if(extra.length){errors.push('В ссылке больше одного разделителя ?.');return out;}
+    const p=new Map();
+    if(path)p.set('address',path);
+    if(query!==undefined && query!=='')for(const part of query.split('&')){
+      const eq=part.indexOf('='), key=eq<0?part:part.slice(0,eq), value=eq<0?'':part.slice(eq+1);
+      if(!/^[A-Za-z][A-Za-z0-9+-]*(?:\.[1-9][0-9]{0,3})?$/.test(key)){errors.push('Некорректное имя параметра или индекс: '+key);continue;}
+      if(p.has(key)){errors.push('Параметр '+key+' указан дважды.');continue;}
+      p.set(key,value);
+      if((known.has(key)&&eq<0))errors.push('После '+key+' ожидается знак =.');
+    }
+    for(const [key,value] of p){
+      if(key.includes('.')){errors.push('Этот прототип не разбирает запросы с индексами или несколькими получателями.');break;}
+      if(key.startsWith('req-'))errors.push(key==='req-asset'?'Этот прототип проверяет только ZEC, не пользовательские активы.':'Неизвестный обязательный параметр: '+key);
+      else if(!known.has(key)){
+        if(!qchar.test(value))errors.push('Недопустимое значение параметра '+key+'.');
+        else warnings.push('Необязательный параметр '+key+' пропущен.');
+      }
+    }
+    if(!p.has('address')||!p.get('address'))errors.push('Не указан адрес получателя.');
+    else{
+      fields['Адрес']=p.get('address');
+      const a=classify(p.get('address'));
+      if(a.network)fields['Сеть']=a.network;
+      if(a.type)fields['Формат']=a.type;
+      if(a.error)errors.push(a.error);
+      if(a.network&&a.network!==expected)errors.push('Запрос для '+a.network+', а выбрана '+expected+'.');
+      if(a.type==='Unified'&&a.verified)warnings.push('Контрольная сумма Unified-адреса проверена; состав получателей внутри адреса не проверяется.');
+      if(a.type==='Прозрачный'&&!a.error)warnings.push('У прозрачного адреса проверены формат и сеть по префиксу, но не контрольная сумма Base58Check.');
+      if(p.has('memo')&&a.type==='Прозрачный')errors.push('Прозрачный адрес не поддерживает memo.');
+    }
+    if(!p.has('amount'))warnings.push('Сумма не задана самой ссылкой.');
+    else {
+      const val=p.get('amount');
+      if(!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(val))errors.push('Сумма: используй точку и не больше 8 знаков после неё, например 0.25.');
+      else{
+        const [whole,frac='']=val.split('.');
+        const units=BigInt(whole)*100000000n+BigInt(frac.padEnd(8,'0'));
+        if(units>21000000n*100000000n)errors.push('Сумма превышает 21 000 000 ZEC.');
+        else{
+          const decimal=(units%100000000n).toString().padStart(8,'0').replace(/0+$/,'');
+          fields['Сумма']=(units/100000000n).toString()+(decimal?'.'+decimal:'')+' ZEC';
+          if(units===0n)warnings.push('В запросе указана нулевая сумма.');
+        }
+      }
+    }
+    for(const [key,label] of [['label','Метка'],['message','Сообщение']]){
+      if(!p.has(key))continue;
+      const value=p.get(key);
+      try{if(!qchar.test(value))throw Error();fields[label]=decodeURIComponent(value);}
+      catch{errors.push('Некорректное кодирование параметра '+key+'.');}
+    }
+    if(p.has('memo')){
+      const memo=p.get('memo');
+      try{
+        if(!b64url.test(memo))throw Error();
+        const chars=atob(memo.replace(/-/g,'+').replace(/_/g,'/'));
+        if(btoa(chars).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==memo)throw Error();
+        if(chars.length>512)errors.push('Memo больше 512 байт после декодирования.');
+        else{
+          const bytes=Uint8Array.from(chars,c=>c.charCodeAt(0));
+          try{fields['Memo']=new TextDecoder('utf-8',{fatal:true}).decode(bytes).replace(/\0+$/,'')||'(пусто)';}
+          catch{fields['Memo']='Двоичные данные, '+bytes.length+' байт';}
+        }
+      }catch{errors.push('Memo должно быть в base64url без = в конце.');}
+    }
+    return out;
+  }
+  globalThis.qrDoctor={analyze,sample};
+})();
+</script>
+<script>
+(() => {
+  const form=document.getElementById('form'),uri=document.getElementById('uri'),network=document.getElementById('network');
+  const status=document.getElementById('status'), issues=document.getElementById('issues'), fields=document.getElementById('fields');
+  const add=(parent,tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.append(el);};
+  function render(){
+    const result=qrDoctor.analyze(uri.value,network.value);
+    issues.replaceChildren();fields.replaceChildren();
+    result.errors.forEach(x=>add(issues,'li',x,'error'));
+    result.warnings.forEach(x=>add(issues,'li',x,'warn'));
+    Object.entries(result.fields).forEach(([k,v])=>{add(fields,'dt',k);add(fields,'dd',v);});
+    issues.hidden=!issues.children.length;fields.hidden=!fields.children.length;
+    status.textContent=result.errors.length?'Нужно исправить запрос':result.warnings.length?'Запрос разобран с оговорками':'Базовые проверки пройдены';
+    status.className='status '+(result.errors.length?'bad':'ok');
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();render();});
+  network.addEventListener('change',()=>{if(uri.value.trim())render();});
+  document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{
+    network.value=b.dataset.demo==='wrong'?'Mainnet':'Testnet';
+    uri.value=b.dataset.demo==='amount'?qrDoctor.sample.replace('amount=1','amount=0.123456789'):qrDoctor.sample;
+    render();
+  }));
+})();
+</script>
+</body>
+</html>
