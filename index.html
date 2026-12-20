@@ -41,6 +41,23 @@ section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(
 html[data-motion="off"] .stage::after,html[data-motion="off"] .terminal-cells span,html[data-motion="off"] .result{animation:none!important}
 html[data-motion="off"]{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){.stage::after,.terminal-cells span,.result{animation:none!important}html{scroll-behavior:auto}}
+/* Keep the original payload and diagnosis in the same workspace. */
+.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px}
+.intro{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-bottom:2px}
+.intro h1{width:100%;font-size:clamp(2.8rem,6vw,5.4rem);margin:0;text-wrap:initial}
+.intro h1 span{display:inline}
+.intro h1 .lit::before{content:" "}
+.intro p{margin:0}.intro-actions{margin-left:auto}
+.tool,.result{min-width:0;align-self:stretch}
+.stage .result{color:var(--ink);border-top:5px solid var(--accent);box-shadow:7px 7px 0 #ffffff24}
+.stage .result h2{font-size:clamp(1.65rem,2.4vw,2.38rem);margin:7px 0 13px}
+.tool textarea{min-height:76px;height:86px;display:block;overflow-wrap:anywhere}
+#connect-shieldpay{margin-top:8px;font-size:.85rem}
+#shieldpay-state:not(:empty){display:block;margin-top:4px}
+.result li{overflow-wrap:anywhere}
+.result dl{border-top:1px solid #ccc8b5;padding-top:12px}
+.work{grid-template-columns:minmax(0,660px) minmax(0,1fr)}
+@media(max-width:740px){.layout,.work{grid-template-columns:minmax(0,1fr)}.intro-actions{margin-left:0}.intro h1{font-size:clamp(2.7rem,9vw,4.5rem)}}
 </style>
 </head>
 <body id="top">
@@ -69,14 +86,15 @@ html[data-motion="off"]{scroll-behavior:auto}
   <div class="intro-actions"><a href="#report">View result ↓</a><button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" hidden>Pause motion</button></div>
 </header>
 <section class="tool" id="checker" aria-labelledby="src">
-<span class="mono">01 / INPUT</span><h2 id="src">Inspect request</h2><form id="form"><div class="import"><label for="qr-image">QR image</label><input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help image-state"><small id="image-help">PNG, JPEG or WebP · 10 MB max</small><small id="image-state" role="status"></small></div><label class="alternative" for="uri">Or paste a payment link</label><textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" spellcheck="false" maxlength="4096"></textarea>
+<span class="mono">01 / INPUT</span><h2 id="src">QR input</h2><form id="form"><div class="import"><label for="qr-image">QR image</label><input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help image-state"><small id="image-help">PNG, JPEG or WebP · 10 MB max</small><small id="image-state" role="status"></small></div><label class="alternative" for="uri">QR content / payment link</label><textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" spellcheck="false" maxlength="4096"></textarea>
 <button id="connect-shieldpay" type="button" hidden>Connect ShieldPay</button><small id="shieldpay-state" role="status"></small>
 <label for="network">Expected network</label><select id="network"><option value="Testnet">Testnet</option><option value="Mainnet">Mainnet</option></select>
-<button class="go" type="submit">Check request</button></form><div class="samples" aria-label="Examples"><button type="button" data-demo="ok">Testnet sample</button><button type="button" data-demo="wrong">Wrong network</button><button type="button" data-demo="amount">Invalid amount</button></div></section></div></div></div>
+<button class="go" type="submit">Check request</button></form><div class="samples" aria-label="Examples"><button type="button" data-demo="ok">Testnet sample</button><button type="button" data-demo="wrong">Wrong network</button><button type="button" data-demo="amount">Invalid amount</button></div></section>
+<section class="result" id="report" aria-labelledby="out"><span class="mono">02 / DIAGNOSIS</span><h2 id="out">Diagnosis</h2><div id="status" class="status" role="status">Waiting for a QR or link.</div><ul id="issues" hidden></ul><dl id="fields" aria-label="Parsed fields" hidden></dl></section></div></div></div>
 <div class="strip" aria-label="Features"><div class="wrap mono"><span>ZIP-321 / ZEC</span><span>Mainnet & Testnet</span><span>IMAGE OR LINK</span><span>NO PAYMENTS</span></div></div>
 <div class="below wrap">
 <div class="work">
-<section class="result" id="report" aria-labelledby="out"><span class="mono">02 / RESULT</span><h2 id="out">Result</h2><div id="status" class="status" role="status">Load a QR or try an example.</div><ul id="issues" hidden></ul><dl id="fields" hidden></dl></section><section id="account" class="account" aria-labelledby="account-title" hidden>
+<section id="account" class="account" aria-labelledby="account-title" hidden>
 <span class="mono">03 / ACCOUNT</span><h2 id="account-title">Account</h2>
 <p>Sign-in is optional. Checks stay on this device.</p>
 <form id="account-form" class="account-form" hidden>
@@ -285,7 +303,8 @@ html[data-motion="off"]{scroll-behavior:auto}
     }catch(error){if(current===requestId)state((error instanceof Error&&error.message)||'Could not read the QR.',true);}
     finally{bitmap?.close();}
   });
-  uri.addEventListener('input',()=>{requestId++;shieldpayDemoPayload=null;state('');});
+  uri.addEventListener('input',()=>{requestId++;shieldpayDemoPayload=null;state('');clearTimeout(previewTimer);previewTimer=setTimeout(render,180);});
+  let previewTimer;
   function reveal(){ const box=document.getElementById("report"); const top=box.getBoundingClientRect().top; if(top>window.innerHeight-175||top<0){ const motion=(motionPaused||motionQuery.matches)?"instant":"smooth"; box.scrollIntoView({behavior:motion,block:"start"}); } }
   let shieldpayDemoPayload = null;
   function render(){
@@ -293,6 +312,12 @@ html[data-motion="off"]{scroll-behavior:auto}
       issues.replaceChildren(); fields.replaceChildren(); issues.hidden = fields.hidden = true;
       status.textContent = "ShieldPay Demo checkout · Not a Zcash payment request.";
       status.className = "status ok";
+      return;
+    }
+    if (!uri.value.trim()) {
+      issues.replaceChildren(); fields.replaceChildren(); issues.hidden = fields.hidden = true;
+      status.textContent = "Waiting for a QR or link.";
+      status.className = "status";
       return;
     }
     const result=qrDoctor.analyze(uri.value,network.value);
