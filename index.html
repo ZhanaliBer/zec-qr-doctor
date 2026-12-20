@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src https://youfnsgozybvzvemhfrx.supabase.co; base-uri 'none'; form-action 'none'">
 <title>ZEC QR Doctor</title>
 <style>
 :root{color-scheme:dark;--bg:#101218;--panel:#191d28;--stroke:#303745;--ink:#f3f5fa;--soft:#aeb7c8;--accent:#f9ca66;--ok:#87dec1;--bad:#ffaca6}
@@ -17,6 +17,7 @@ textarea,select,button{font:inherit;color:var(--ink);border:1px solid #424b60;bo
 .samples{display:flex;flex-wrap:wrap;gap:6px}.samples button{font-size:.83rem;padding:6px 9px}.status{font-weight:750;border-radius:8px;padding:8px 10px;background:#252b39;color:var(--soft)}.status.ok{color:var(--ok);background:#18322e}.status.bad{color:var(--bad);background:#412829}
 ul{padding-left:20px;margin:12px 0}.error{color:var(--bad)}.warn{color:var(--accent)}dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:14px 0 0;font-size:.92rem}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}footer{font-size:.85rem;color:var(--soft)}a{color:var(--accent)}
 .import{padding:12px;border:1px dashed #4a5369;border-radius:10px;background:#171b25}.import label{margin-top:0}.import input{max-width:100%;font:inherit;color:var(--ink)}.import small,.tip{display:block;color:var(--soft);font-size:.875rem}.import small{margin-top:6px}.import .bad{color:var(--bad)}.tip{margin:3px 0 9px}.alternative{font-size:.87rem;margin-top:12px}
+.account{margin-top:24px}.account h2{margin-bottom:3px}.account-form{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.account-form[hidden]{display:none}.account-form input{width:100%;font:inherit;color:var(--ink);border:1px solid #424b60;border-radius:9px;background:#11141d;padding:8px 10px}.account-form input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;grid-column:1/-1}.account-actions button:disabled{opacity:.55;cursor:wait}.account p{font-size:.9rem}.account .bad{color:var(--bad)}#account-hint{grid-column:1/-1}@media(max-width:540px){.account-form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -32,6 +33,18 @@ ul{padding-left:20px;margin:12px 0}.error{color:var(--bad)}.warn{color:var(--acc
 <section aria-labelledby="out"><h2 id="out">Результат</h2><div id="status" class="status" role="status">Вставь ссылку или выбери пример</div><ul id="issues" hidden></ul><dl id="fields" hidden></dl></section>
 </div>
 <footer>Один получатель, ZEC. Не отправляет средства, не открывает кошелёк и не проверяет баланс или владельца адреса. Проверяется формат запроса, а не владелец адреса или факт оплаты. <a href="https://zips.z.cash/zip-0321" target="_blank" rel="noreferrer">Спецификация ZIP‑321</a>.</footer>
+<section id="account" class="account" aria-labelledby="account-title" hidden>
+<h2 id="account-title">Аккаунт QR Doctor</h2>
+<p>Вход не нужен для проверки QR. История платежей и данные запросов здесь не сохраняются.</p>
+<form id="account-form" class="account-form" hidden>
+<div><label for="account-email">Электронная почта</label><input id="account-email" type="email" autocomplete="username" maxlength="254" required></div>
+<div><label for="account-password">Пароль</label><input id="account-password" type="password" autocomplete="current-password" maxlength="128" required></div>
+<div class="account-actions"><button id="account-submit" type="submit">Войти</button><button id="account-mode" type="button">Создать аккаунт</button></div>
+<p id="account-hint" hidden>От 10 символов. Ссылки подтверждения пока отправляются только на разрешённые почты команды.</p>
+</form>
+<div class="account-actions"><strong id="account-active" hidden></strong><button id="account-demo" type="button" hidden>Demo Account</button><button id="account-logout" type="button" hidden>Выйти</button></div>
+<p id="account-status" role="status" aria-live="polite"></p>
+</section>
 </main>
 <script id="inspector">
 (() => {
@@ -235,5 +248,8 @@ ul{padding-left:20px;margin:12px 0}.error{color:var(--bad)}.warn{color:var(--acc
   }));
 })();
 </script>
+<script defer src="auth-config.js"></script>
+<script defer src="supabase-2.120.1.js"></script>
+<script defer src="account.js"></script>
 </body>
 </html>
