@@ -22,8 +22,14 @@ ZEC для одного получателя. Mainnet и Testnet. Для Sapling
 
 ## Аккаунты
 
-Форма входа на Vercel доступна по email и паролю. Регистрация требует подтверждения почты. Встроенный почтовый сервис Supabase пока доставляет письма только разрешённым членам команды; для публичной регистрации нужен отдельный SMTP. Demo Account использует заранее созданную учётную запись, без доступа к платежам. Пароль не хранится в исходниках.
+Форма входа на Vercel доступна по email и паролю. Регистрация требует подтверждения почты. Встроенный почтовый сервис Supabase пока доставляет письма только разрешённым членам команды; для публичной регистрации нужен отдельный SMTP.
 
 Без входа сканирование QR работает как прежде. Проект Supabase используется только для Auth; запросы и картинки QR не передаются в базу. Интерфейс входа проверяется командой node check-auth.mjs. Не добавляйте сюда соединение PostgreSQL, секретные ключи или пароли.
 
 Кнопка **Try Demo Account** открывает отдельную анонимную сессию Supabase без почты и пароля. Демо сохраняется в текущей вкладке и не заменяет личную сессию. Не предоставляйте анонимным аккаунтам доступ к истории или платёжным данным. Для публичного использования проверьте лимиты анонимного входа и настройте защиту от ботов.
+
+## ShieldPay
+
+On Vercel, select **Connect ShieldPay**, sign in there or launch Demo, then select **Check QR in QR Doctor** on one invoice. The two tabs exchange only the selected QR content. No account credentials, session tokens or invoice history are shared. A Demo checkout is not a Zcash payment request. Testnet requires a currently payable invoice.
+
+Run the handoff checks with `node check-shieldpay.mjs`.

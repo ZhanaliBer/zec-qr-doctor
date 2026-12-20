@@ -70,6 +70,7 @@ html[data-motion="off"]{scroll-behavior:auto}
 </header>
 <section class="tool" id="checker" aria-labelledby="src">
 <span class="mono">01 / INPUT</span><h2 id="src">Inspect request</h2><form id="form"><div class="import"><label for="qr-image">QR image</label><input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help image-state"><small id="image-help">PNG, JPEG or WebP · 10 MB max</small><small id="image-state" role="status"></small></div><label class="alternative" for="uri">Or paste a payment link</label><textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" spellcheck="false" maxlength="4096"></textarea>
+<button id="connect-shieldpay" type="button" hidden>Connect ShieldPay</button><small id="shieldpay-state" role="status"></small>
 <label for="network">Expected network</label><select id="network"><option value="Testnet">Testnet</option><option value="Mainnet">Mainnet</option></select>
 <button class="go" type="submit">Check request</button></form><div class="samples" aria-label="Examples"><button type="button" data-demo="ok">Testnet sample</button><button type="button" data-demo="wrong">Wrong network</button><button type="button" data-demo="amount">Invalid amount</button></div></section></div></div></div>
 <div class="strip" aria-label="Features"><div class="wrap mono"><span>ZIP-321 / ZEC</span><span>Mainnet & Testnet</span><span>IMAGE OR LINK</span><span>NO PAYMENTS</span></div></div>
@@ -296,6 +297,35 @@ html[data-motion="off"]{scroll-behavior:auto}
     status.className='status '+(result.errors.length?'bad':'ok');
     pulse=!pulse;report.dataset.pulse=pulse?'a':'b';
   }
+  const shieldpayOrigin = "https://tanosteam.vercel.app";
+  const shieldpayState = document.getElementById("shieldpay-state");
+  let shieldpayWindow;
+  const shieldpayButton = document.getElementById("connect-shieldpay");
+  shieldpayButton.hidden = location.origin !== "https://zec-qr-doctor.vercel.app";
+  shieldpayButton.addEventListener("click", () => {
+    if (shieldpayWindow && !shieldpayWindow.closed) { shieldpayWindow.focus(); return; }
+    shieldpayWindow = window.open(shieldpayOrigin + "/qr-doctor", "_blank");
+    shieldpayState.textContent = shieldpayWindow ? "Choose an invoice in ShieldPay." : "Allow the pop-up and try again.";
+  });
+  window.addEventListener("message", event => {
+    if (!shieldpayWindow || event.origin !== shieldpayOrigin || event.source !== shieldpayWindow) return;
+    const data = event.data;
+    if (!data || data.type !== "shieldpay.qr.v1" || typeof data.id !== "string" ||
+        !/^[0-9a-f-]{36}$/.test(data.id) || typeof data.payload !== "string" || data.payload.length > 4096) return;
+    const demoCheckout = data.mode === "demo" && /^https:\/\/tanosteam\.vercel\.app\/checkout\/[a-zA-Z0-9_-]{43,64}$/.test(data.payload);
+    if (!demoCheckout && !(data.mode === "testnet" && /^zcash:/i.test(data.payload))) return;
+    requestId++; state("");
+    uri.value = data.payload;
+    if (data.mode === "testnet") network.value = "Testnet";
+    shieldpayState.textContent = "QR received from ShieldPay.";
+    if (demoCheckout) {
+      issues.replaceChildren(); fields.replaceChildren(); issues.hidden = fields.hidden = true;
+      status.textContent = "ShieldPay Demo checkout · Not a Zcash payment request.";
+      status.className = "status ok";
+    } else { render(); }
+    shieldpayWindow.postMessage({type:"qr-doctor.received.v1",id:data.id}, shieldpayOrigin);
+    reveal();
+  });
   form.addEventListener('submit',e=>{e.preventDefault();render();reveal();});
   network.addEventListener('change',()=>{if(uri.value.trim())render();});
   document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{
