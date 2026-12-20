@@ -7,105 +7,302 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src https://youfnsgozybvzvemhfrx.supabase.co; base-uri 'none'; form-action 'none'">
 <title>ZEC QR Doctor</title>
 <style>
-:root{color-scheme:light;--ink:#181916;--paper:#f3f0e4;--white:#fbf9ef;--accent:#f4d64b;--accent-deep:#e7c635;--steel:#d6d1c0;--muted:#605f55;--black:#1b1d18;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--display:Impact,"Arial Narrow","Franklin Gothic Demi",system-ui,sans-serif}
-*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;min-width:280px;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-a{color:inherit;text-underline-offset:.22em}button,input,select,textarea{font:inherit}button,a,input,select,textarea{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #276d51}.stage a:focus-visible,.top a:focus-visible{outline-color:var(--accent)}
-button{cursor:pointer;border:1px solid var(--ink);border-radius:0;padding:8px 13px;color:var(--ink);background:var(--white);font-weight:670}button:hover{background:var(--accent)}button:disabled{cursor:wait;opacity:.65}
-p{margin:.45em 0}.wrap{width:min(100% - 80px,1216px);margin:auto}.mono{font:700 .72rem/1.35 var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.top{background:#10110e;color:var(--paper);border-bottom:1px solid #4c4b3a}.top .wrap{min-height:68px;display:flex;align-items:center;gap:22px;justify-content:space-between}.brand{font:900 clamp(1.28rem,3vw,1.62rem)/1 var(--mono);letter-spacing:-.075em;text-decoration:none;white-space:nowrap}.brand span{color:var(--accent)}.toplinks{display:flex;gap:22px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.toplinks a{font-size:.86rem;text-decoration:none;color:#dedbd0}.toplinks a:hover{text-decoration:underline}body:not(:has(#account:not([hidden]))) .account-jump{display:none}.demo-toolbar{display:flex;align-items:center;gap:10px;margin:0}#try-demo{padding:9px 13px;background:var(--paper);color:var(--ink);font-size:.84rem;white-space:nowrap}#try-demo:hover{background:var(--accent)}#demo-status{font-size:.83rem;color:#e4dfd1;max-width:205px}#demo-status.bad{color:#ffc2a5}.demo-toolbar #demo-status:empty{display:none}
-.stage{position:relative;isolation:isolate;background:var(--black);color:var(--paper);border-bottom:1px solid #24251f;padding:22px 0 clamp(36px,5vw,66px);overflow:hidden}.stage::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#484b3d58 1px,transparent 1px),linear-gradient(#484b3d58 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(#000 0%,#0009 65%,#0004 100%)}.terminal-cells{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:repeat(24,1fr);height:60px;overflow:hidden;font:700 .8rem var(--mono);color:#e4dfc559;pointer-events:none;z-index:-1}.terminal-cells span{display:grid;place-items:center;border-right:1px solid #f0ecce12;background:#faf5d511}.terminal-cells span:nth-child(5n+1){background:#d4bc452e}.terminal-cells span:nth-child(7n+4){background:#aea1ce28}
-.stage-meta{display:flex;justify-content:space-between;gap:14px;margin-bottom:22px}.stage-meta span{background:#131511;color:#e9e5d6;padding:5px 8px;max-width:max-content}.stage-meta .live::before{content:"";display:inline-block;height:7px;width:7px;background:#99d196;margin-right:6px}
-.layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr);gap:clamp(26px,5vw,78px);align-items:start}
-.intro{align-self:center;min-width:0;padding-bottom:15px}.intro h1{font-family:var(--display);font-size:clamp(3rem,7.6vw,7rem);line-height:.93;font-weight:400;letter-spacing:-.012em;margin:0 0 21px;text-transform:uppercase;overflow-wrap:anywhere;text-wrap:balance}.intro h1 span{display:block}.intro h1 .lit{color:var(--accent)}
-.tag{display:inline-block;background:var(--accent);color:var(--ink);padding:7px 11px;transform:rotate(-1deg);margin-top:1px}.intro p{max-width:43ch;color:#dddacf;font-size:clamp(.98rem,1.4vw,1.12rem);margin:17px 0 14px}.intro a{font-size:.86rem;color:#dedacc}
-section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(--ink);padding:clamp(18px,2.6vw,30px);border:1px solid #e9cb48;box-shadow:7px 7px 0 var(--paper)}.tool .mono{color:#3e391d}.tool h2{font-size:clamp(1.65rem,2.4vw,2.38rem);line-height:1.05;letter-spacing:-.058em;margin:7px 0 13px}.tool label,.account label{display:block;font-weight:720;font-size:.86rem;margin:10px 0 4px}
-.import{padding:9px 11px;background:#f8e481;border:1px dashed #54491c}.import label{margin-top:0}.import input{display:block;max-width:100%;font-size:.82rem;color:#211e12}.import input::file-selector-button{border:1px solid var(--ink);border-radius:0;background:var(--white);padding:5px 8px;margin-right:7px;font-weight:680;cursor:pointer}.import small,.tip{display:block;font-size:.79rem;line-height:1.35}.import small{margin-top:5px;color:#393421}.import small:empty{display:none}.import .bad{color:#75211a}
-.tool textarea,.tool select,.account input{width:100%;border:1px solid var(--ink);border-radius:0;background:var(--white);color:var(--ink);padding:8px 10px}.tool textarea{min-height:55px;height:60px;resize:vertical;font:14px/1.4 var(--mono)}.tool select{font-size:.88rem}.tool .go{margin-top:12px;width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:var(--white);min-height:42px}.tool .go::after{content:"↗";font-size:1.23rem;line-height:1}.tool .go:hover{background:#36382b;color:#fff}.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.samples button{font-size:.74rem;padding:4px 8px;background:transparent}.samples button:hover{background:var(--white)}
-.strip{border-bottom:1px solid #aca997;background:var(--paper)}.strip .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-inline:1px solid #aca997}.strip span{padding:14px 9px;text-align:center}.strip span+span{border-left:1px solid #aca997}
-.below{padding:clamp(24px,4vw,52px) 0 25px}.work{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:20px}.result,.account{background:var(--white);border:1px solid #a6a28b;padding:clamp(18px,2.8vw,29px)}.result{border-top:5px solid var(--ink)}.account{border-top:5px solid var(--accent)}.result h2,.account h2{font-size:1.55rem;letter-spacing:-.04em;line-height:1.1;margin:5px 0 13px}.status{font-weight:720;background:#eeead8;border:1px solid #cfcaaf;padding:7px 10px}.status.ok{background:#deedda;border-color:#9ab397;color:#21442a}.status.bad{background:#ffe6d8;border-color:#d7a78d;color:#702d1c}
-.result ul{padding-left:20px;margin:12px 0}.error{color:#842f20}.warn{color:#715310}.tip{margin:3px 0 9px;color:var(--muted)}dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 12px;margin:14px 0 0;font-size:.9rem}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
-.account p{font-size:.85rem;color:#525043}.account-form{display:grid;grid-template-columns:1fr 1fr;gap:1px 9px}.account-form>div{min-width:0}.account input{font-size:.82rem}.account-actions,#account-hint{grid-column:1/-1}.account-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}.account-actions button{font-size:.81rem}.account .bad{color:#842f20}.contact-note{margin:14px 0 0;font-size:.8rem;color:#5a584b}footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #aaa58e;margin-top:25px;padding-top:12px;color:#555246;font-size:.8rem}footer p{max-width:73ch}footer a{white-space:nowrap}
-@media(max-width:1000px){.wrap{width:calc(100% - 48px)}.layout{gap:30px}.intro h1{font-size:clamp(3rem,8vw,5.3rem)}.toplinks{gap:12px}.terminal-cells{grid-template-columns:repeat(16,1fr)}}
-@media(max-width:740px){.wrap{width:calc(100% - 34px)}.top .wrap{padding:10px 0;min-height:56px}.toplinks a:not(.account-jump){display:none}.account-jump{display:none}.intro{padding-bottom:0}.stage-meta{font-size:.65rem;margin-bottom:16px}.stage{padding-top:16px}.layout,.work{grid-template-columns:1fr;gap:20px}.intro h1{font-size:clamp(2.9rem,11vw,5.2rem);margin-bottom:14px}.intro p{margin:12px 0 8px}.strip .wrap{grid-template-columns:1fr 1fr}.strip span{padding:8px 4px;font-size:.66rem}.strip span:nth-child(3){border-left:0}.strip span:nth-child(n+3){border-top:1px solid #aaa58e}.terminal-cells{grid-template-columns:repeat(8,1fr)}.tool{box-shadow:5px 5px 0 var(--paper)}#demo-status{font-size:.72rem;max-width:140px}.demo-toolbar{gap:5px}}
-@media(max-width:420px){.top .wrap{gap:7px}.demo-toolbar{display:block}.demo-toolbar #demo-status:not(:empty){display:block}.brand{font-size:1.13rem}#try-demo{font-size:.76rem;padding:7px 8px}.account-form{grid-template-columns:1fr}footer{display:block}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.intro-actions{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.motion-toggle{background:transparent;border:1px solid #666652;color:#dedacc;padding:3px 8px;font:650 .7rem/1.45 var(--mono);letter-spacing:.04em}.motion-toggle:hover{background:#323327;color:#fff}
-.stage::after{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 auto 0 -170px;width:170px;background:linear-gradient(90deg,transparent,#d8bf4a16 63%,#f3d95135 96%,transparent);transform:translateX(0);animation:scan-sweep 8s ease-in-out infinite;opacity:0}
-.terminal-cells span:nth-child(5n+1),.terminal-cells span:nth-child(7n+4){animation:cell-warm 5.4s ease-in-out infinite alternate}
-.terminal-cells span:nth-child(3n){animation-delay:-1.8s}.terminal-cells span:nth-child(even){animation-delay:-4.2s}
-.result[data-pulse="a"]{animation:report-flare-a .62s ease-out}.result[data-pulse="b"]{animation:report-flare-b .62s ease-out}
-@keyframes scan-sweep{0%,12%{opacity:0;transform:translateX(0)}30%{opacity:1}82%,100%{opacity:0;transform:translateX(calc(100vw + 170px))}}
-@keyframes cell-warm{0%,35%{opacity:.67}100%{opacity:1;background-color:#d9b94336}}
-@keyframes report-flare-a{0%{box-shadow:inset 0 0 0 2px #9d801d;background:#fff2bf}100%{box-shadow:inset 0 0 0 0 transparent;background:var(--white)}}
-@keyframes report-flare-b{0%{box-shadow:inset 0 0 0 2px #9d801d;background:#fff2bf}100%{box-shadow:inset 0 0 0 0 transparent;background:var(--white)}}
-html[data-motion="off"] .stage::after,html[data-motion="off"] .terminal-cells span,html[data-motion="off"] .result{animation:none!important}
-html[data-motion="off"]{scroll-behavior:auto}
-@media(prefers-reduced-motion:reduce){.stage::after,.terminal-cells span,.result{animation:none!important}html{scroll-behavior:auto}}
-/* Keep the original payload and diagnosis in the same workspace. */
-.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 24px}
-.intro{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-bottom:2px}
-.intro h1{width:100%;font-size:clamp(2.8rem,6vw,5.4rem);margin:0;text-wrap:initial}
-.intro h1 span{display:inline}
-.intro h1 .lit::before{content:" "}
-.intro p{margin:0}.intro-actions{margin-left:auto}
-.tool,.result{min-width:0;align-self:stretch}
-.stage .result{color:var(--ink);border-top:5px solid var(--accent);box-shadow:7px 7px 0 #ffffff24}
-.stage .result h2{font-size:clamp(1.65rem,2.4vw,2.38rem);margin:7px 0 13px}
-.tool textarea{min-height:76px;height:86px;display:block;overflow-wrap:anywhere}
-#connect-shieldpay{margin-top:8px;font-size:.85rem}
-#shieldpay-state:not(:empty){display:block;margin-top:4px}
-.result li{overflow-wrap:anywhere}
-.result dl{border-top:1px solid #ccc8b5;padding-top:12px}
-.work{grid-template-columns:minmax(0,660px) minmax(0,1fr)}
-@media(max-width:740px){.layout,.work{grid-template-columns:minmax(0,1fr)}.intro-actions{margin-left:0}.intro h1{font-size:clamp(2.7rem,9vw,4.5rem)}}
+:root {
+  color-scheme: light;
+  --ink: #191a17;
+  --muted: #62635d;
+  --paper: #f8f8f5;
+  --gold: #ffbf48;
+  --line: #c4c5bd;
+  --mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden], #demo-status:empty, small:empty, #account-status:empty { display: none !important; }
+body, h1, h2, p, ul, dl, dd { margin: 0; }
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font: 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brand svg { stroke-width: 3; }
+.wrap { width: min(1056px, 100% - 64px); margin: auto; }
+section { scroll-margin: 24px; min-width: 0; }
+input, textarea, select, button { font: inherit; color: inherit; }
+a, button, .upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible, .upload:focus-within { outline: 3px solid #2058ae; outline-offset: 3px; }
+.top { background: #fff; }
+.toolbar, .cap, .ticket-head, .privacy, .account-heading, .placeholder div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.toolbar { min-height: 76px; }
+.brand { padding: 0; gap: 10px; font-size: 25px; letter-spacing: -1px; font-weight: 700; }
+.brand span { display: grid; place-items: center; width: 32px; height: 32px; background: var(--gold); border-radius: 8px; }
+.modes { display: flex; gap: 4px; }
+.modes a { min-width: 100px; color: var(--muted); }
+body:not(:has(#account:not([hidden]))) #account-jump { display: none; }
+a:not(.brand):hover, button:enabled:hover, .upload:hover,
+body:not(:has(#report:target, #account:target)) a[href="#checker"],
+body:has(#report:target) a[href="#report"], body:has(#account:target) #account-jump {
+  background: #efefea;
+  color: var(--ink);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(350px, 38.64%);
+  gap: clamp(32px, 6vw, 80px);
+  align-items: start;
+  padding: 64px 0;
+}
+#checker, #form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+h1 { font-size: clamp(34px, 3.7vw, 46px); letter-spacing: -.045em; font-weight: 600; line-height: 1.35; }
+p, small, .privacy, footer { color: var(--muted); }
+header p { margin-top: 6px; font-size: 17px; }
+.cap { min-height: 32px; margin-bottom: 8px; }
+.cap button { color: var(--muted); min-height: 32px; padding: 0 8px; }
+label, .samples h2 { font-weight: 600; font-size: 15px; }
+textarea, select, #account input {
+  display: block;
+  width: 100%;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+textarea { min-height: 110px; resize: vertical; font: 14px/1.45 var(--mono); overflow-wrap: anywhere; }
+select { height: 56px; cursor: pointer; font-weight: 500; }
+.actions { display: grid; grid-template-columns: 1.16fr 1fr; gap: 10px; }
+.upload, .samples button, #account button:not(.primary), #connect-shieldpay {
+  border: 1px solid var(--line);
+  background: white;
+}
+.upload { position: relative; }
+.upload label { font-size: 14px; }
+#qr-image { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+#qr-image::file-selector-button { cursor: pointer; }
+.primary { background: var(--ink); color: white; min-height: 46px; }
+.primary:enabled:hover { background: #343530; color: white; }
+small, #demo-status { display: block; margin-top: 8px; font-size: 13px; }
+#image-state, #shieldpay-state { color: #236340; }
+#connect-shieldpay { margin-top: 14px; }
+#image-state.bad, #demo-status.bad, #account-status.bad { color: #a52a20; }
+.samples div, .account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.samples button { font-size: 13px; }
+.privacy { font-size: 13px; }
+.privacy button { font-size: 12px; min-height: 32px; padding: 0 4px; flex-shrink: 0; }
+.ticket { background: var(--gold); border-radius: 22px; text-align: center; overflow-wrap: anywhere; overflow: hidden; }
+.ticket-head { height: 70px; padding: 0 26px; text-transform: uppercase; font: 500 12px var(--mono); letter-spacing: 1px; }
+.preview { width: min(228px, 85%); aspect-ratio: 1; background: white; border-radius: 10px; margin: auto; overflow: hidden; }
+.preview canvas { width: 100%; height: 100%; display: block; }
+#choose { display: flex; align-items: center; justify-content: center; flex-direction: column; height: 100%; gap: 14px; cursor: pointer; font-size: 14px; }
+#choose:hover span { text-decoration: underline; }
+.summary { min-height: 94px; display: grid; align-content: center; padding: 12px 22px; gap: 3px; }
+.summary h2 { font-size: 32px; letter-spacing: -1px; font-weight: 600; }
+.status { font: 500 13px/1.4 var(--mono); color: #503d1a; }
+.status.bad, .error { color: #721c12; }
+.status.bad::before { content: "!  "; font-weight: bold; }
+.status.ok::before { content: "✓  "; }
+.tear { height: 22px; display: flex; align-items: center; gap: 12px; }
+.tear::before, .tear::after { content: ""; width: 22px; height: 22px; background: var(--paper); border-radius: 50%; margin-left: -11px; }
+.tear::after { margin: 0 -11px 0 0; }
+.tear span { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, #886021 0 5px, transparent 5px 12px); }
+.details { text-align: left; padding: 22px 26px 32px; min-height: 184px; }
+.placeholder div { min-height: 42px; }
+.placeholder div + div { border-top: 1px solid #191a1724; }
+#fields:not([hidden]) ~ .placeholder, #issues:not([hidden]) ~ .placeholder { display: none; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 16px; }
+dd, .placeholder span:last-child { font: 500 13px/1.5 var(--mono); text-align: right; white-space: pre-wrap; }
+dt, .placeholder span:first-child { color: #503d1a; font-weight: 500; }
+ul { padding: 0; list-style: none; }
+li { font-weight: 600; }
+li + li { margin-top: 14px; }
+.tip { display: block; font-weight: 400; margin-top: 4px; color: var(--ink); }
+#issues:not([hidden]) + dl { margin-top: 18px; padding-top: 18px; border-top: 1px solid #191a1733; }
+#account, footer { padding: 28px 0; border-top: 1px solid #dedfd9; overflow-wrap: anywhere; }
+#account h2 { font-size: 24px; letter-spacing: -.8px; }
+#account-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+#account input { margin-top: 8px; }
+#account-form .account-actions, #account-hint { grid-column: 1/-1; margin: 0; }
+#account-status { margin-top: 12px; }
+footer { font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] :is(button, a, .upload) { transition: background-color .15s; }
+  html[data-motion="on"] [data-pulse="a"] .summary { animation: reveal-a .18s ease-out; }
+  html[data-motion="on"] [data-pulse="b"] .summary { animation: reveal-b .18s ease-out; }
+  @keyframes reveal-a { from { transform: translateY(4px); } }
+  @keyframes reveal-b { from { transform: translateY(4px); } }
+}
+@media (max-width: 960px) {
+  .workspace { gap: 26px; }
+}
+@media (max-width: 840px) {
+  .wrap { width: min(560px, 100% - 40px); }
+  .toolbar { flex-wrap: wrap; min-height: 112px; gap: 0; }
+  .modes { order: 3; width: 100%; }
+  .modes a { flex: 1; min-width: 0; }
+  .workspace { grid-template-columns: 100%; padding: 32px 0 40px; gap: 30px; }
+  h1 { font-size: 32px; }
+  header p { font-size: 15px; }
+  .ticket { width: 100%; max-width: 440px; justify-self: center; }
+  .privacy { font-size: 12px; }
+  .samples button { flex: 1 1 auto; padding: 0 6px; font-size: 12px; }
+  .account-heading { align-items: flex-start; flex-direction: column; }
+  #account-form { grid-template-columns: 100%; }
+  textarea, select, #account input { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .wrap { width: calc(100% - 28px); }
+  .brand { font-size: 21px; }
+  h1 { font-size: 28px; }
+  .details { padding: 18px 16px; }
+  .actions > * { font-size: 13px; padding: 0 6px; }
+}
 </style>
 </head>
 <body id="top">
 <nav class="top" aria-label="Navigation">
-  <div class="wrap">
-    <a class="brand" href="#top"><span>/</span>qr-doctor</a>
-    <div class="toplinks">
-      <a href="#checker">Scan</a><a href="#report">Result</a><a href="#account" class="account-jump" id="account-jump">Account</a>
-      <div class="demo-toolbar" id="demo-toolbar" hidden>
-  <button id="try-demo" type="button">Try Demo Account</button>
-  <span id="demo-status" role="status" aria-live="polite"></span>
-</div>
+  <div class="wrap toolbar">
+    <a class="brand" href="#top">
+      <span><svg width="22" height="22" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/></svg></span>
+      QR Doctor
+    </a>
+    <div class="modes">
+      <a href="#checker"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M3 12h18"/></svg>Scan</a>
+      <a href="#report">Result</a>
+      <a href="#account" id="account-jump">Account</a>
     </div>
+    <a href="https://zips.z.cash/zip-0321" target="_blank" rel="noreferrer">
+      <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>ZIP 321
+    </a>
   </div>
 </nav>
-<main>
-<div class="stage">
-<div class="terminal-cells" aria-hidden="true"><span>&gt;_</span><span>01</span><span>0x</span><span>[]</span><span>::</span><span>02</span><span>&lt;/&gt;</span><span>[]</span><span>03</span><span>→</span><span>ZIP</span><span>321</span><span>#</span><span>04</span><span>:</span><span>0x</span><span>→</span><span>05</span><span>ZEC</span><span>06</span><span>%</span><span>&lt;-</span><span>::</span><span>✓</span></div>
-<div class="wrap">
-<div class="stage-meta mono"><span>ZCASH / TOOL 01</span><span class="live">LOCAL ONLY</span></div>
-<div class="layout">
-<header class="intro">
-  <h1><span>Zcash QR</span><span class="lit">checker.</span></h1>
-  <span class="tag mono">ZIP-321 / ZEC</span>
-  <p>Check the address, amount and network.</p>
-  <div class="intro-actions"><a href="#report">View result ↓</a><button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" hidden>Pause motion</button></div>
-</header>
-<section class="tool" id="checker" aria-labelledby="src">
-<span class="mono">01 / INPUT</span><h2 id="src">QR input</h2><form id="form"><div class="import"><label for="qr-image">QR image</label><input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help image-state"><small id="image-help">PNG, JPEG or WebP · 10 MB max</small><small id="image-state" role="status"></small></div><label class="alternative" for="uri">QR content / payment link</label><textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" spellcheck="false" maxlength="4096"></textarea>
-<button id="connect-shieldpay" type="button" hidden>Connect ShieldPay</button><small id="shieldpay-state" role="status"></small>
-<label for="network">Expected network</label><select id="network"><option value="Testnet">Testnet</option><option value="Mainnet">Mainnet</option></select>
-<button class="go" type="submit">Check request</button></form><div class="samples" aria-label="Examples"><button type="button" data-demo="ok">Testnet sample</button><button type="button" data-demo="wrong">Wrong network</button><button type="button" data-demo="amount">Invalid amount</button></div></section>
-<section class="result" id="report" aria-labelledby="out"><span class="mono">02 / DIAGNOSIS</span><h2 id="out">Diagnosis</h2><div id="status" class="status" role="status">Waiting for a QR or link.</div><ul id="issues" hidden></ul><dl id="fields" aria-label="Parsed fields" hidden></dl></section></div></div></div>
-<div class="strip" aria-label="Features"><div class="wrap mono"><span>ZIP-321 / ZEC</span><span>Mainnet & Testnet</span><span>IMAGE OR LINK</span><span>NO PAYMENTS</span></div></div>
-<div class="below wrap">
-<div class="work">
-<section id="account" class="account" aria-labelledby="account-title" hidden>
-<span class="mono">03 / ACCOUNT</span><h2 id="account-title">Account</h2>
-<p>Sign-in is optional. Checks stay on this device.</p>
-<form id="account-form" class="account-form" hidden>
-<div><label for="account-email">Email</label><input id="account-email" type="email" autocomplete="username" maxlength="254" required></div>
-<div><label for="account-password">Password</label><input id="account-password" type="password" autocomplete="current-password" maxlength="128" required></div>
-<div class="account-actions"><button id="account-submit" type="submit">Sign in</button><button id="account-mode" type="button">Create account</button></div>
-<p id="account-hint" hidden>10+ characters. Email confirmation is limited to team addresses.</p>
-</form>
-<div class="account-actions"><strong id="account-active" hidden></strong><button id="account-logout" type="button" hidden>Sign out</button></div>
-<p id="account-status" role="status" aria-live="polite"></p>
-</section></div><footer><p>Checks one ZEC recipient. No ownership or payment verification.</p><p><a href="https://zips.z.cash/zip-0321" target="_blank" rel="noreferrer">ZIP-321 specification ↗</a></p></footer></div></main>
+<main class="wrap">
+  <div class="workspace">
+    <section id="checker" aria-labelledby="src">
+      <header>
+        <h1 id="src">Payment link inspector</h1>
+        <p>Check a Zcash payment link or upload a QR image.</p>
+      </header>
+      <form id="form">
+        <div>
+          <div class="cap">
+            <label for="uri">Payment URI</label>
+            <button type="button" id="clear">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 8"/></svg>Clear
+            </button>
+          </div>
+          <textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="4096"></textarea>
+        </div>
+        <div>
+          <div class="cap"><label for="network">Expected network</label></div>
+          <select id="network">
+            <option value="Testnet">Testnet</option>
+            <option value="Mainnet">Mainnet</option>
+          </select>
+        </div>
+        <div>
+          <div class="actions">
+            <button class="primary" type="submit">Check request</button>
+            <div class="upload">
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M3 16v5h18v-5"/></svg>
+              <label for="qr-image">Upload QR</label>
+              <input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help image-state">
+            </div>
+          </div>
+          <small id="image-help">PNG, JPEG or WebP · 10 MB max</small>
+          <small id="image-state" role="status"></small>
+          <button id="connect-shieldpay" type="button" hidden>Connect ShieldPay</button>
+          <small id="shieldpay-state" role="status"></small>
+        </div>
+      </form>
+      <div class="samples" role="group" aria-label="Examples">
+        <h2>Try an example</h2>
+        <div>
+          <button type="button" data-demo="ok">Testnet sample</button>
+          <button type="button" data-demo="wrong">Wrong network</button>
+          <button type="button" data-demo="amount">Invalid amount</button>
+        </div>
+      </div>
+      <div class="privacy">
+        <span>QR images and payment links stay on this device.</span>
+        <button id="motion-toggle" type="button" aria-pressed="false" hidden>Pause motion</button>
+      </div>
+    </section>
+    <section class="ticket" id="report" aria-labelledby="out" tabindex="-1">
+      <div class="ticket-head"><span>Zcash</span><span>ZIP 321</span></div>
+      <div class="preview">
+        <canvas id="preview" width="456" height="456" role="img" aria-label="Uploaded QR image" hidden></canvas>
+        <label for="qr-image" id="choose" aria-hidden="true">
+          <svg width="132" height="132" viewBox="0 0 96 96" aria-hidden="true">
+            <path stroke-width="3" d="M5 24V10q0-5 5-5h14m48 0h14q5 0 5 5v14M5 72v14q0 5 5 5h14m48 0h14q5 0 5-5V72"/>
+            <path stroke-width="5" d="M21 21h18v18H21zM57 21h18v18H57zM21 57h18v18H21z"/>
+            <path fill="currentColor" stroke="none" d="M27 27h6v6h-6zM63 27h6v6h-6zM27 63h6v6h-6zM54 54h9v9h-9zM69 54h9v15h-9zM60 69h9v9h-9zM72 72h6v6h-6zM54 66h5v5h-5z"/>
+          </svg>
+          <span>Choose QR image</span>
+        </label>
+      </div>
+      <div class="summary">
+        <h2 id="out">Diagnosis</h2>
+        <div id="status" class="status" role="status">Waiting for a QR or link.</div>
+      </div>
+      <div class="tear" aria-hidden="true"><span></span></div>
+      <div class="details">
+        <ul id="issues" hidden></ul>
+        <dl id="fields" aria-label="Parsed fields" hidden></dl>
+        <div class="placeholder">
+          <div><span>Address</span><span>—</span></div>
+          <div><span>Amount</span><span>—</span></div>
+          <div><span>Network</span><span>—</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section id="account" aria-labelledby="account-title" hidden>
+    <div class="account-heading">
+      <div>
+        <h2 id="account-title">Account</h2>
+        <p>Sign-in is optional. Checks stay on this device.</p>
+      </div>
+      <div id="demo-toolbar" hidden>
+        <button id="try-demo" type="button">Try Demo Account</button>
+        <span id="demo-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <form id="account-form" hidden>
+      <div><label for="account-email">Email</label><input id="account-email" type="email" autocomplete="username" maxlength="254" required></div>
+      <div><label for="account-password">Password</label><input id="account-password" type="password" autocomplete="current-password" maxlength="128" required></div>
+      <div class="account-actions">
+        <button class="primary" id="account-submit" type="submit">Sign in</button>
+        <button id="account-mode" type="button">Create account</button>
+      </div>
+      <p id="account-hint" hidden>10+ characters. Email confirmation is limited to team addresses.</p>
+    </form>
+    <div class="account-actions">
+      <strong id="account-active" hidden></strong>
+      <button id="account-logout" type="button" hidden>Sign out</button>
+    </div>
+    <p id="account-status" role="status" aria-live="polite"></p>
+  </section>
+  <footer>Checks one ZEC recipient. No ownership or payment verification.</footer>
+</main>
 <script id="inspector">
 (() => {
   'use strict';
@@ -257,7 +454,35 @@ html[data-motion="off"]{scroll-behavior:auto}
   motionQuery.addEventListener('change',syncMotion);syncMotion();
   let requestId=0;
   const add=(parent,tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;};
-  const state=(message,bad=false)=>{imageState.textContent=message;imageState.classList.toggle('bad',bad);};
+  const preview = document.getElementById('preview');
+  const choose = document.getElementById('choose');
+  function showImage(bitmap) {
+    const ctx = preview.getContext('2d');
+    const size = preview.width;
+    ctx.clearRect(0, 0, size, size);
+    if (bitmap) {
+      const scale = (size - 32) / Math.max(bitmap.width, bitmap.height);
+      const width = bitmap.width * scale, height = bitmap.height * scale;
+      ctx.drawImage(bitmap, (size - width) / 2, (size - height) / 2, width, height);
+    }
+    preview.hidden = !bitmap;
+    choose.hidden = !!bitmap;
+  }
+  function state(message, bad = false) {
+    imageState.textContent = message;
+    imageState.classList.toggle('bad', bad);
+    if (!message || bad) showImage(null);
+  }
+  document.getElementById('clear').addEventListener('click', () => {
+    requestId++;
+    clearTimeout(previewTimer);
+    shieldpayDemoPayload = null;
+    uri.value = '';
+    state('');
+    shieldpayState.textContent = '';
+    render();
+    uri.focus();
+  });
   async function bitmapFor(file){
     const header=new Uint8Array(await file.slice(0,12).arrayBuffer());
     const bytes=[...header];
@@ -283,6 +508,8 @@ html[data-motion="off"]{scroll-behavior:auto}
     const file=image.files?.[0], current=++requestId;
     if(!file){state('');return;}
     image.value='';
+    clearTimeout(previewTimer);
+    showImage(null);
     issues.replaceChildren();fields.replaceChildren();
     issues.hidden=true;fields.hidden=true;
     status.textContent='Load a QR or check a link.';
@@ -298,6 +525,7 @@ html[data-motion="off"]{scroll-behavior:auto}
       if(data.length>4096)throw new Error('QR content exceeds 4096 characters.');
       shieldpayDemoPayload=null;
       uri.value=data;
+      showImage(bitmap);
       state('QR read. See result.');
       render();reveal();
     }catch(error){if(current===requestId)state((error instanceof Error&&error.message)||'Could not read the QR.',true);}
