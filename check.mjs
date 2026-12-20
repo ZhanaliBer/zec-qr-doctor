@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import fs from 'node:fs';
 const script = fs.readFileSync(new URL('./index.html',import.meta.url),'utf8').match(/<script id="inspector">([\s\S]*?)<\/script>/)[1];
 const sandbox={atob,btoa,TextDecoder}; vm.runInNewContext(script,sandbox);
-const {analyze:f,sample:s}=sandbox.qrDoctor;
+const {analyze:f,sample:s,advice}=sandbox.qrDoctor;
 const address=s.split('?')[0];
 const transparent='zcash:tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU';
 const cases=[
@@ -26,7 +26,9 @@ const cases=[
  ['percent encoded amount',address+'?amount=1%30','Testnet','используй точку'],
  ['checksum',address.slice(0,-1)+'a?amount=1','Testnet','контрольная сумма'],
  ['multi not supported',s+'&address.1='+address.slice(6),'Testnet','индексами'],
- ['wrong scheme','https://example.test','Testnet','начинается с zcash:'],
+ ['web checkout','https://example.test/checkout','Testnet','обычная веб-ссылка'],
+ ['wrong scheme','otpauth://totp/foo','Testnet','начинается с zcash:'],
+ ['oversized payload','z'.repeat(4097),'Testnet','4096'],
  ['XSS treated as text',s+'&label=%3Cimg%3E','Testnet',null]
 ];
 for(const [name,input,network,error] of cases){const r=f(input,network);if(error)assert.ok(r.errors.some(x=>x.includes(error)),name+': '+r.errors);else assert.equal(r.errors.length,0,name+': '+r.errors);}
@@ -34,4 +36,7 @@ assert.equal(f(s).fields['Memo'],'This is a simple memo.');
 assert.equal(f(address+'?amount=00.500').fields['Сумма'],'0.5 ZEC');
 assert.equal(f(s+'&label=%3Cimg%3E').fields['Метка'],'<img>');
 assert.equal(f(transparent).warnings.length,2);
-console.log(cases.length+' сценарий проверки + 4 проверки результата: OK');
+assert.match(advice(f(s,'Mainnet').errors[0],'Testnet'),/кошельке/);
+assert.match(advice(f('https://example.test/checkout').errors[0]),/ShieldPay Demo/);
+assert.match(advice(f(s+'&amount=2').errors[0]),/не выбирай/);
+console.log(cases.length+' сценариев + 7 проверок результата и подсказок: OK');
