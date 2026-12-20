@@ -18,11 +18,16 @@ textarea,select,button{font:inherit;color:var(--ink);border:1px solid #424b60;bo
 ul{padding-left:20px;margin:12px 0}.error{color:var(--bad)}.warn{color:var(--accent)}dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:14px 0 0;font-size:.92rem}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}footer{font-size:.85rem;color:var(--soft)}a{color:var(--accent)}
 .import{padding:12px;border:1px dashed #4a5369;border-radius:10px;background:#171b25}.import label{margin-top:0}.import input{max-width:100%;font:inherit;color:var(--ink)}.import small,.tip{display:block;color:var(--soft);font-size:.875rem}.import small{margin-top:6px}.import .bad{color:var(--bad)}.tip{margin:3px 0 9px}.alternative{font-size:.87rem;margin-top:12px}
 .account{margin-top:24px}.account h2{margin-bottom:3px}.account-form{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.account-form[hidden]{display:none}.account-form input{width:100%;font:inherit;color:var(--ink);border:1px solid #424b60;border-radius:9px;background:#11141d;padding:8px 10px}.account-form input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.account-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;grid-column:1/-1}.account-actions button:disabled{opacity:.55;cursor:wait}.account p{font-size:.9rem}.account .bad{color:var(--bad)}#account-hint{grid-column:1/-1}@media(max-width:540px){.account-form{grid-template-columns:1fr}}
+.demo-toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:16px}.demo-toolbar[hidden]{display:none}#try-demo{background:var(--accent);color:#21190d;border-color:var(--accent);font-weight:750}#try-demo:disabled{opacity:.6;cursor:wait}#demo-status{color:var(--soft);font-size:.9rem}#demo-status.bad{color:var(--bad)}
 </style>
 </head>
 <body>
 <main>
 <header><div class="kicker">Developer Tools · диагностика QR</div><h1>ZEC QR Doctor</h1><p>Пойми, почему платёжный QR не работает, ещё до открытия кошелька. Загрузи картинку QR или вставь ссылку. Изображение и запрос обрабатываются только в браузере.</p></header>
+<div class="demo-toolbar" id="demo-toolbar" hidden>
+  <button id="try-demo" type="button">Try Demo Account</button>
+  <span id="demo-status" role="status" aria-live="polite"></span>
+</div>
 <div class="layout">
 <section aria-labelledby="src"><h2 id="src">Платёжный запрос ZIP‑321</h2>
 <form id="form"><div class="import"><label for="qr-image">Загрузить картинку QR</label><input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help image-state"><small id="image-help">PNG, JPEG или WebP, до 10 МБ. Ничего не загружается на сервер.</small><small id="image-state" role="status"></small></div><label class="alternative" for="uri">Или вставь ссылку</label><textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" spellcheck="false" maxlength="4096"></textarea>
@@ -42,7 +47,7 @@ ul{padding-left:20px;margin:12px 0}.error{color:var(--bad)}.warn{color:var(--acc
 <div class="account-actions"><button id="account-submit" type="submit">Войти</button><button id="account-mode" type="button">Создать аккаунт</button></div>
 <p id="account-hint" hidden>От 10 символов. Ссылки подтверждения пока отправляются только на разрешённые почты команды.</p>
 </form>
-<div class="account-actions"><strong id="account-active" hidden></strong><button id="account-demo" type="button" hidden>Demo Account</button><button id="account-logout" type="button" hidden>Выйти</button></div>
+<div class="account-actions"><strong id="account-active" hidden></strong><button id="account-logout" type="button" hidden>Выйти</button></div>
 <p id="account-status" role="status" aria-live="polite"></p>
 </section>
 </main>
