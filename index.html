@@ -278,15 +278,23 @@ html[data-motion="off"]{scroll-behavior:auto}
       const data=decodeQr(bitmap);
       if(!data)throw new Error('No QR found. Try a clear image with a border.');
       if(data.length>4096)throw new Error('QR content exceeds 4096 characters.');
+      shieldpayDemoPayload=null;
       uri.value=data;
       state('QR read. See result.');
       render();reveal();
     }catch(error){if(current===requestId)state((error instanceof Error&&error.message)||'Could not read the QR.',true);}
     finally{bitmap?.close();}
   });
-  uri.addEventListener('input',()=>{requestId++;state('');});
+  uri.addEventListener('input',()=>{requestId++;shieldpayDemoPayload=null;state('');});
   function reveal(){ const box=document.getElementById("report"); const top=box.getBoundingClientRect().top; if(top>window.innerHeight-175||top<0){ const motion=(motionPaused||motionQuery.matches)?"instant":"smooth"; box.scrollIntoView({behavior:motion,block:"start"}); } }
+  let shieldpayDemoPayload = null;
   function render(){
+    if (shieldpayDemoPayload && uri.value === shieldpayDemoPayload) {
+      issues.replaceChildren(); fields.replaceChildren(); issues.hidden = fields.hidden = true;
+      status.textContent = "ShieldPay Demo checkout · Not a Zcash payment request.";
+      status.className = "status ok";
+      return;
+    }
     const result=qrDoctor.analyze(uri.value,network.value);
     issues.replaceChildren();fields.replaceChildren();
     result.errors.forEach(x=>{const li=add(issues,'li',x,'error');add(li,'span',qrDoctor.advice(x,result.fields['Network']),'tip');});
@@ -318,11 +326,8 @@ html[data-motion="off"]{scroll-behavior:auto}
     uri.value = data.payload;
     if (data.mode === "testnet") network.value = "Testnet";
     shieldpayState.textContent = "QR received from ShieldPay.";
-    if (demoCheckout) {
-      issues.replaceChildren(); fields.replaceChildren(); issues.hidden = fields.hidden = true;
-      status.textContent = "ShieldPay Demo checkout · Not a Zcash payment request.";
-      status.className = "status ok";
-    } else { render(); }
+    shieldpayDemoPayload = demoCheckout ? data.payload : null;
+    render();
     shieldpayWindow.postMessage({type:"qr-doctor.received.v1",id:data.id}, shieldpayOrigin);
     reveal();
   });
@@ -331,6 +336,7 @@ html[data-motion="off"]{scroll-behavior:auto}
   document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{
     requestId++;state('');
     network.value=b.dataset.demo==='wrong'?'Mainnet':'Testnet';
+    shieldpayDemoPayload=null;
     uri.value=b.dataset.demo==='amount'?qrDoctor.sample.replace('amount=1','amount=0.123456789'):qrDoctor.sample;
     render();reveal();
   }));
