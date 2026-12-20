@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,14 +29,26 @@ section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(
 @media(max-width:740px){.wrap{width:calc(100% - 34px)}.top .wrap{padding:10px 0;min-height:56px}.toplinks a:not(.account-jump){display:none}.account-jump{display:none}.intro{padding-bottom:0}.stage-meta{font-size:.65rem;margin-bottom:16px}.stage{padding-top:16px}.layout,.work{grid-template-columns:1fr;gap:20px}.intro h1{font-size:clamp(2.9rem,11vw,5.2rem);margin-bottom:14px}.intro p{margin:12px 0 8px}.strip .wrap{grid-template-columns:1fr 1fr}.strip span{padding:8px 4px;font-size:.66rem}.strip span:nth-child(3){border-left:0}.strip span:nth-child(n+3){border-top:1px solid #aaa58e}.terminal-cells{grid-template-columns:repeat(8,1fr)}.tool{box-shadow:5px 5px 0 var(--paper)}#demo-status{font-size:.72rem;max-width:140px}.demo-toolbar{gap:5px}}
 @media(max-width:420px){.top .wrap{gap:7px}.demo-toolbar{display:block}.demo-toolbar #demo-status:not(:empty){display:block}.brand{font-size:1.13rem}#try-demo{font-size:.76rem;padding:7px 8px}.account-form{grid-template-columns:1fr}footer{display:block}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.intro-actions{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.motion-toggle{background:transparent;border:1px solid #666652;color:#dedacc;padding:3px 8px;font:650 .7rem/1.45 var(--mono);letter-spacing:.04em}.motion-toggle:hover{background:#323327;color:#fff}
+.stage::after{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 auto 0 -170px;width:170px;background:linear-gradient(90deg,transparent,#d8bf4a16 63%,#f3d95135 96%,transparent);transform:translateX(0);animation:scan-sweep 8s ease-in-out infinite;opacity:0}
+.terminal-cells span:nth-child(5n+1),.terminal-cells span:nth-child(7n+4){animation:cell-warm 5.4s ease-in-out infinite alternate}
+.terminal-cells span:nth-child(3n){animation-delay:-1.8s}.terminal-cells span:nth-child(even){animation-delay:-4.2s}
+.result[data-pulse="a"]{animation:report-flare-a .62s ease-out}.result[data-pulse="b"]{animation:report-flare-b .62s ease-out}
+@keyframes scan-sweep{0%,12%{opacity:0;transform:translateX(0)}30%{opacity:1}82%,100%{opacity:0;transform:translateX(calc(100vw + 170px))}}
+@keyframes cell-warm{0%,35%{opacity:.67}100%{opacity:1;background-color:#d9b94336}}
+@keyframes report-flare-a{0%{box-shadow:inset 0 0 0 2px #9d801d;background:#fff2bf}100%{box-shadow:inset 0 0 0 0 transparent;background:var(--white)}}
+@keyframes report-flare-b{0%{box-shadow:inset 0 0 0 2px #9d801d;background:#fff2bf}100%{box-shadow:inset 0 0 0 0 transparent;background:var(--white)}}
+html[data-motion="off"] .stage::after,html[data-motion="off"] .terminal-cells span,html[data-motion="off"] .result{animation:none!important}
+html[data-motion="off"]{scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce){.stage::after,.terminal-cells span,.result{animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body id="top">
-<nav class="top" aria-label="Навигация">
+<nav class="top" aria-label="Navigation">
   <div class="wrap">
     <a class="brand" href="#top"><span>/</span>qr-doctor</a>
     <div class="toplinks">
-      <a href="#checker">Проверка</a><a href="#report">Результат</a><a href="#account" class="account-jump" id="account-jump">Аккаунт</a>
+      <a href="#checker">Scan</a><a href="#report">Result</a><a href="#account" class="account-jump" id="account-jump">Account</a>
       <div class="demo-toolbar" id="demo-toolbar" hidden>
   <button id="try-demo" type="button">Try Demo Account</button>
   <span id="demo-status" role="status" aria-live="polite"></span>
@@ -48,33 +60,33 @@ section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(
 <div class="stage">
 <div class="terminal-cells" aria-hidden="true"><span>&gt;_</span><span>01</span><span>0x</span><span>[]</span><span>::</span><span>02</span><span>&lt;/&gt;</span><span>[]</span><span>03</span><span>→</span><span>ZIP</span><span>321</span><span>#</span><span>04</span><span>:</span><span>0x</span><span>→</span><span>05</span><span>ZEC</span><span>06</span><span>%</span><span>&lt;-</span><span>::</span><span>✓</span></div>
 <div class="wrap">
-<div class="stage-meta mono"><span>УТИЛИТА / ZCASH · 01</span><span class="live">ЛОКАЛЬНАЯ ОБРАБОТКА</span></div>
+<div class="stage-meta mono"><span>ZCASH / TOOL 01</span><span class="live">LOCAL ONLY</span></div>
 <div class="layout">
 <header class="intro">
-  <h1><span>Проверка QR</span><span class="lit">для Zcash</span></h1>
-  <span class="tag mono">ZEC QR DOCTOR / ZIP-321</span>
-  <p>Загрузи QR или вставь ссылку. Сайт покажет адрес, сумму, сеть и ошибки в запросе. Всё остаётся в браузере.</p>
-  <a href="#report">К результату проверки ↓</a>
+  <h1><span>Zcash QR</span><span class="lit">checker.</span></h1>
+  <span class="tag mono">ZIP-321 / ZEC</span>
+  <p>Check the address, amount and network.</p>
+  <div class="intro-actions"><a href="#report">View result ↓</a><button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" hidden>Pause motion</button></div>
 </header>
 <section class="tool" id="checker" aria-labelledby="src">
-<span class="mono">01 / ВХОДНЫЕ ДАННЫЕ</span><h2 id="src">Проверка запроса</h2><form id="form"><div class="import"><label for="qr-image">Загрузить картинку QR</label><input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help image-state"><small id="image-help">PNG, JPEG или WebP, до 10 МБ. Ничего не загружается на сервер.</small><small id="image-state" role="status"></small></div><label class="alternative" for="uri">Или вставь ссылку</label><textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" spellcheck="false" maxlength="4096"></textarea>
-<label for="network">Ожидаемая сеть</label><select id="network"><option value="Testnet">Testnet · тестовая сеть</option><option value="Mainnet">Mainnet · основная сеть</option></select>
-<button class="go" type="submit">Проверить запрос</button></form><div class="samples" aria-label="Примеры из спецификации"><button type="button" data-demo="ok">Тестовый пример</button><button type="button" data-demo="wrong">Не та сеть</button><button type="button" data-demo="amount">Ошибочная сумма</button></div></section></div></div></div>
-<div class="strip" aria-label="Возможности"><div class="wrap mono"><span>ZIP-321 / ZEC</span><span>Mainnet & Testnet</span><span>Картинка или ссылка</span><span>Без перевода средств</span></div></div>
+<span class="mono">01 / INPUT</span><h2 id="src">Inspect request</h2><form id="form"><div class="import"><label for="qr-image">QR image</label><input id="qr-image" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="image-help image-state"><small id="image-help">PNG, JPEG or WebP · 10 MB max</small><small id="image-state" role="status"></small></div><label class="alternative" for="uri">Or paste a payment link</label><textarea id="uri" placeholder="zcash:…?amount=0.01" autocomplete="off" spellcheck="false" maxlength="4096"></textarea>
+<label for="network">Expected network</label><select id="network"><option value="Testnet">Testnet</option><option value="Mainnet">Mainnet</option></select>
+<button class="go" type="submit">Check request</button></form><div class="samples" aria-label="Examples"><button type="button" data-demo="ok">Testnet sample</button><button type="button" data-demo="wrong">Wrong network</button><button type="button" data-demo="amount">Invalid amount</button></div></section></div></div></div>
+<div class="strip" aria-label="Features"><div class="wrap mono"><span>ZIP-321 / ZEC</span><span>Mainnet & Testnet</span><span>IMAGE OR LINK</span><span>NO PAYMENTS</span></div></div>
 <div class="below wrap">
 <div class="work">
-<section class="result" id="report" aria-labelledby="out"><span class="mono">02 / ДИАГНОСТИКА</span><h2 id="out">Результат</h2><div id="status" class="status" role="status">Вставь ссылку или выбери пример</div><ul id="issues" hidden></ul><dl id="fields" hidden></dl></section><section id="account" class="account" aria-labelledby="account-title" hidden>
-<span class="mono">03 / ПРОФИЛЬ</span><h2 id="account-title">Аккаунт QR Doctor</h2>
-<p>Вход не нужен для проверки QR. История платежей и данные запросов здесь не сохраняются.</p>
+<section class="result" id="report" aria-labelledby="out"><span class="mono">02 / RESULT</span><h2 id="out">Result</h2><div id="status" class="status" role="status">Load a QR or try an example.</div><ul id="issues" hidden></ul><dl id="fields" hidden></dl></section><section id="account" class="account" aria-labelledby="account-title" hidden>
+<span class="mono">03 / ACCOUNT</span><h2 id="account-title">Account</h2>
+<p>Sign-in is optional. Checks stay on this device.</p>
 <form id="account-form" class="account-form" hidden>
-<div><label for="account-email">Электронная почта</label><input id="account-email" type="email" autocomplete="username" maxlength="254" required></div>
-<div><label for="account-password">Пароль</label><input id="account-password" type="password" autocomplete="current-password" maxlength="128" required></div>
-<div class="account-actions"><button id="account-submit" type="submit">Войти</button><button id="account-mode" type="button">Создать аккаунт</button></div>
-<p id="account-hint" hidden>От 10 символов. Ссылки подтверждения пока отправляются только на разрешённые почты команды.</p>
+<div><label for="account-email">Email</label><input id="account-email" type="email" autocomplete="username" maxlength="254" required></div>
+<div><label for="account-password">Password</label><input id="account-password" type="password" autocomplete="current-password" maxlength="128" required></div>
+<div class="account-actions"><button id="account-submit" type="submit">Sign in</button><button id="account-mode" type="button">Create account</button></div>
+<p id="account-hint" hidden>10+ characters. Email confirmation is limited to team addresses.</p>
 </form>
-<div class="account-actions"><strong id="account-active" hidden></strong><button id="account-logout" type="button" hidden>Выйти</button></div>
+<div class="account-actions"><strong id="account-active" hidden></strong><button id="account-logout" type="button" hidden>Sign out</button></div>
 <p id="account-status" role="status" aria-live="polite"></p>
-</section></div><footer><p>Проверяем формат запроса для одного получателя в ZEC. Не подтверждаем владельца адреса или факт оплаты.</p><p><a href="https://zips.z.cash/zip-0321" target="_blank" rel="noreferrer">Спецификация ZIP‑321 ↗</a></p></footer></div></main>
+</section></div><footer><p>Checks one ZEC recipient. No ownership or payment verification.</p><p><a href="https://zips.z.cash/zip-0321" target="_blank" rel="noreferrer">ZIP-321 specification ↗</a></p></footer></div></main>
 <script id="inspector">
 (() => {
   'use strict';
@@ -93,82 +105,82 @@ section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(
     return chk>>>0;
   }
   function classify(addr){
-    if(!/^[A-Za-z0-9]+$/.test(addr))return {error:'Адрес должен состоять из латинских букв и цифр, без пробелов и %-кодирования.'};
+    if(!/^[A-Za-z0-9]+$/.test(addr))return {error:'Use letters and digits only in the address.'};
     const lower=addr.toLowerCase(), sep=lower.lastIndexOf('1'), hrp=lower.slice(0,sep), info=hrpInfo.get(hrp);
     if(info){
       const [network,type,checksum]=info;
-      if(addr!==lower&&addr!==addr.toUpperCase())return {network,type,error:'В адресе Bech32 нельзя смешивать верхний и нижний регистр.'};
+      if(addr!==lower&&addr!==addr.toUpperCase())return {network,type,error:'Bech32 addresses cannot mix upper- and lowercase.'};
       const words=Array.from(lower.slice(sep+1),c=>alphabet.indexOf(c));
-      if(words.length<7||words.includes(-1)||bechChecksum(hrp,words)!==checksum)return {network,type,error:'Не сходится контрольная сумма адреса Bech32/Bech32m.'};
-      if(type==='Sapling'&&words.length!==75)return {network,type,error:'Неверная длина адреса Sapling.'};
+      if(words.length<7||words.includes(-1)||bechChecksum(hrp,words)!==checksum)return {network,type,error:'Invalid Bech32/Bech32m address checksum.'};
+      if(type==='Sapling'&&words.length!==75)return {network,type,error:'Wrong Sapling address length.'};
       return {network,type,verified:true};
     }
     const prefix=addr.slice(0,2);
     if(new Set(['t1','t3','tm','t2']).has(prefix)){
       const network=(prefix==='tm'||prefix==='t2')?'Testnet':'Mainnet';
-      if(!/^[1-9A-HJ-NP-Za-km-z]{35}$/.test(addr))return {network,type:'Прозрачный',error:'Неверный формат прозрачного адреса.'};
-      return {network,type:'Прозрачный',verified:false};
+      if(!/^[1-9A-HJ-NP-Za-km-z]{35}$/.test(addr))return {network,type:'Transparent',error:'Invalid transparent address format.'};
+      return {network,type:'Transparent',verified:false};
     }
-    return {error:'Не распознан поддерживаемый адрес Zcash для Mainnet или Testnet.'};
+    return {error:'Unrecognized Zcash address.'};
   }
   function analyze(input, expected='Testnet'){
     const errors=[], warnings=[], fields={};
     const out={errors,warnings,fields};
     const raw=input.trim();
-    if(raw.length>4096){errors.push('Ссылка длиннее 4096 символов.');return out;}
-    if(/^https?:\/\//i.test(raw)){errors.push('В QR обычная веб-ссылка, а не платёжный запрос Zcash.');return out;}
-    if(!raw||!raw.startsWith('zcash:')){errors.push('Нужна ссылка, которая начинается с zcash:.');return out;}
+    if(raw.length>4096){errors.push('Link exceeds 4096 characters.');return out;}
+    if(/^https?:\/\//i.test(raw)){errors.push('This is a web link, not a Zcash payment request.');return out;}
+    if(!raw||!raw.startsWith('zcash:')){errors.push('Payment links must start with zcash:.');return out;}
     const [path,query,...extra]=raw.slice(6).split('?');
-    if(extra.length){errors.push('В ссылке больше одного разделителя ?.');return out;}
+    if(extra.length){errors.push('More than one ? separator.');return out;}
     const p=new Map();
     if(path)p.set('address',path);
     if(query!==undefined && query!=='')for(const part of query.split('&')){
       const eq=part.indexOf('='), key=eq<0?part:part.slice(0,eq), value=eq<0?'':part.slice(eq+1);
-      if(!/^[A-Za-z][A-Za-z0-9+-]*(?:\.[1-9][0-9]{0,3})?$/.test(key)){errors.push('Некорректное имя параметра или индекс: '+key);continue;}
-      if(p.has(key)){errors.push('Параметр '+key+' указан дважды.');continue;}
+      if(!/^[A-Za-z][A-Za-z0-9+-]*(?:\.[1-9][0-9]{0,3})?$/.test(key)){errors.push('Invalid parameter or index: '+key);continue;}
+      if(p.has(key)){errors.push('Parameter '+key+' appears twice.');continue;}
       p.set(key,value);
-      if((known.has(key)&&eq<0))errors.push('После '+key+' ожидается знак =.');
+      if((known.has(key)&&eq<0))errors.push('Missing = after '+key+'.');
     }
     for(const [key,value] of p){
-      if(key.includes('.')){errors.push('Этот прототип не разбирает запросы с индексами или несколькими получателями.');break;}
-      if(key.startsWith('req-'))errors.push(key==='req-asset'?'Этот прототип проверяет только ZEC, не пользовательские активы.':'Неизвестный обязательный параметр: '+key);
+      if(key.includes('.')){errors.push('Indexed parameters and multiple recipients are not supported.');break;}
+      if(key.startsWith('req-'))errors.push(key==='req-asset'?'Only ZEC is supported.':'Unknown required parameter: '+key);
       else if(!known.has(key)){
-        if(!qchar.test(value))errors.push('Недопустимое значение параметра '+key+'.');
-        else warnings.push('Необязательный параметр '+key+' пропущен.');
+        if(!qchar.test(value))errors.push('Invalid value for '+key+'.');
+        else warnings.push('Optional parameter '+key+' was ignored.');
       }
     }
-    if(!p.has('address')||!p.get('address'))errors.push('Не указан адрес получателя.');
+    if(!p.has('address')||!p.get('address'))errors.push('Missing recipient address.');
     else{
-      fields['Адрес']=p.get('address');
+      fields['Address']=p.get('address');
       const a=classify(p.get('address'));
-      if(a.network)fields['Сеть']=a.network;
-      if(a.type)fields['Формат']=a.type;
+      if(a.network)fields['Network']=a.network;
+      if(a.type)fields['Format']=a.type;
       if(a.error)errors.push(a.error);
-      if(a.network&&a.network!==expected)errors.push('Запрос для '+a.network+', а выбрана '+expected+'.');
-      if(a.type==='Unified'&&a.verified)warnings.push('Контрольная сумма Unified-адреса проверена; состав получателей внутри адреса не проверяется.');
-      if(a.type==='Прозрачный'&&!a.error)warnings.push('У прозрачного адреса проверены формат и сеть по префиксу, но не контрольная сумма Base58Check.');
-      if(p.has('memo')&&a.type==='Прозрачный')errors.push('Прозрачный адрес не поддерживает memo.');
+      if(a.network&&a.network!==expected)errors.push('Request uses '+a.network+', but you selected '+expected+'.');
+      if(a.type==='Unified'&&a.verified)warnings.push('Unified address checksum checked; embedded receivers were not.');
+      if(a.type==='Transparent'&&!a.error)warnings.push('Transparent address prefix and shape checked, not its Base58Check checksum.');
+      if(p.has('memo')&&a.type==='Transparent')errors.push('Transparent addresses do not support memos.');
     }
-    if(!p.has('amount'))warnings.push('Сумма не задана самой ссылкой.');
+    if(!p.has('amount'))warnings.push('No amount specified.');
     else {
       const val=p.get('amount');
-      if(!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(val))errors.push('Сумма: используй точку и не больше 8 знаков после неё, например 0.25.');
+      if(!/^[0-9]+(?:\.[0-9]{1,8})?$/.test(val))errors.push('Amount: use a decimal point and at most 8 decimal places.');
       else{
         const [whole,frac='']=val.split('.');
         const units=BigInt(whole)*100000000n+BigInt(frac.padEnd(8,'0'));
-        if(units>21000000n*100000000n)errors.push('Сумма превышает 21 000 000 ZEC.');
+        if(units>21000000n*100000000n)errors.push('Amount exceeds 21,000,000 ZEC.');
         else{
           const decimal=(units%100000000n).toString().padStart(8,'0').replace(/0+$/,'');
-          fields['Сумма']=(units/100000000n).toString()+(decimal?'.'+decimal:'')+' ZEC';
-          if(units===0n)warnings.push('В запросе указана нулевая сумма.');
+          fields['Amount']=(units/100000000n).toString()+(decimal?'.'+decimal:'')+' ZEC';
+          if(units===0n)warnings.push('The request specifies zero ZEC.');
         }
       }
     }
-    for(const [key,label] of [['label','Метка'],['message','Сообщение']]){
+    for(const [key,label] of [['label','Label'],['message','Message']]){
       if(!p.has(key))continue;
       const value=p.get(key);
       try{if(!qchar.test(value))throw Error();fields[label]=decodeURIComponent(value);}
-      catch{errors.push('Некорректное кодирование параметра '+key+'.');}
+      catch{errors.push('Invalid encoding for '+key+'.');}
     }
     if(p.has('memo')){
       const memo=p.get('memo');
@@ -176,26 +188,26 @@ section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(
         if(!b64url.test(memo))throw Error();
         const chars=atob(memo.replace(/-/g,'+').replace(/_/g,'/'));
         if(btoa(chars).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==memo)throw Error();
-        if(chars.length>512)errors.push('Memo больше 512 байт после декодирования.');
+        if(chars.length>512)errors.push('Memo exceeds 512 bytes.');
         else{
           const bytes=Uint8Array.from(chars,c=>c.charCodeAt(0));
-          try{fields['Memo']=new TextDecoder('utf-8',{fatal:true}).decode(bytes).replace(/\0+$/,'')||'(пусто)';}
-          catch{fields['Memo']='Двоичные данные, '+bytes.length+' байт';}
+          try{fields['Memo']=new TextDecoder('utf-8',{fatal:true}).decode(bytes).replace(/\0+$/,'')||'(empty)';}
+          catch{fields['Memo']='Binary data, '+bytes.length+' bytes';}
         }
-      }catch{errors.push('Memo должно быть в base64url без = в конце.');}
+      }catch{errors.push('Memo must be unpadded base64url.');}
     }
     return out;
   }
   function advice(message, detected){
-    if(/^Запрос для (Testnet|Mainnet), а выбрана (Testnet|Mainnet)\.$/.test(message)&&detected) return 'Сверь сеть в кошельке. Если платёж должен идти в '+detected+', выбери её в кошельке и в проверке. Если нужна другая сеть, попроси новый QR; адрес вручную не меняй.';
-    if(message.includes('веб-ссылка')) return 'Для QR из ShieldPay Demo это нормально: он открывает страницу счёта. Для проверки оплаты нужен QR Testnet или ссылка zcash:. Не открывай незнакомые ссылки.';
-    if(message.includes('дважды')) return 'Попроси выставить запрос заново. У каждого поля должна быть одна запись; не выбирай произвольно между двумя суммами.';
-    if(message.startsWith('Сумма:')||message.includes('превышает')) return 'Сверь сумму со счётом и сгенерируй ссылку заново: десятичная точка, до восьми знаков после неё.';
-    if(/адрес|Bech32/i.test(message)&&!message.includes('memo')) return 'Скопируй адрес целиком из доверенного кошелька или попроси новый QR. Не исправляй символы наугад.';
-    if(message.includes('memo')||message.includes('Memo')) return 'Попроси отправителя заново сгенерировать запрос в кошельке с поддерживаемым memo.';
-    if(message.includes('индексами')||message.includes('активы')) return 'Этот случай вне возможностей QR Doctor. Проверь запрос в кошельке, который поддерживает этот формат.';
-    if(message.includes('начинается с zcash:')||message.includes('4096')||message.includes('разделителя')) return 'Скопируй полную платёжную ссылку из кошелька или скачай исходный QR без обрезки.';
-    return 'Не подтверждай оплату по этому запросу. Попроси отправителя заново выпустить ссылку и сверь реквизиты со счётом.';
+    if(/^Request uses (Testnet|Mainnet), but you selected (Testnet|Mainnet)\.$/.test(message)&&detected) return 'Check the wallet network. Switch to '+detected+' only if you intended to use it; otherwise ask for a new QR.';
+    if(message.includes('web link')) return 'ShieldPay Demo opens a checkout page. To inspect a wallet request, use its Testnet QR or a zcash: link.';
+    if(message.includes('appears twice')) return 'Ask for a new request. Do not guess which value to use.';
+    if(message.startsWith('Amount:')||message.startsWith('Amount exceeds')) return 'Match the invoice amount and regenerate the request.';
+    if(/address|Bech32/i.test(message)&&!/memo/i.test(message)) return 'Copy the full address from a trusted source. Do not edit it by hand.';
+    if(/memo/i.test(message)) return 'Ask the sender to regenerate the link with a supported memo.';
+    if(/indexed|supported/i.test(message)) return 'Check this request in a wallet that supports its format.';
+    if(/start with zcash:|4096|separator/.test(message)) return 'Copy the full payment link or use the original QR.';
+    return 'Ask for a new request and verify it against the invoice.';
   }
   globalThis.qrDoctor={analyze,sample,advice};
 })();
@@ -209,6 +221,21 @@ section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(
   const form=document.getElementById('form'),uri=document.getElementById('uri'),network=document.getElementById('network');
   const status=document.getElementById('status'), issues=document.getElementById('issues'), fields=document.getElementById('fields');
   const image=document.getElementById('qr-image'), imageState=document.getElementById('image-state');
+  const report=document.getElementById('report'), motionToggle=document.getElementById('motion-toggle');
+  const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+  let motionPaused=false, pulse=false;
+  try{motionPaused=localStorage.getItem('qr-doctor-motion')==='off';}catch{}
+  function syncMotion(){
+    document.documentElement.dataset.motion=(motionPaused||motionQuery.matches)?'off':'on';
+    motionToggle.hidden=motionQuery.matches;
+    motionToggle.setAttribute('aria-pressed',String(motionPaused));
+    motionToggle.textContent=motionPaused?'Resume motion':'Pause motion';
+  }
+  motionToggle.addEventListener('click',()=>{
+    motionPaused=!motionPaused;syncMotion();
+    try{localStorage.setItem('qr-doctor-motion',motionPaused?'off':'on');}catch{}
+  });
+  motionQuery.addEventListener('change',syncMotion);syncMotion();
   let requestId=0;
   const add=(parent,tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;};
   const state=(message,bad=false)=>{imageState.textContent=message;imageState.classList.toggle('bad',bad);};
@@ -218,12 +245,12 @@ section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(
     const png=[137,80,78,71,13,10,26,10].every((b,i)=>bytes[i]===b);
     const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
     const webp=String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';
-    if(!(png||jpeg||webp))throw new Error('Выбери изображение PNG, JPEG или WebP.');
+    if(!(png||jpeg||webp))throw new Error('Choose a PNG, JPEG or WebP image.');
     try{return await createImageBitmap(file);}
-    catch{throw new Error('Не удалось открыть изображение. Попробуй сохранить его заново.');}
+    catch{throw new Error('Could not open the image. Try saving it again.');}
   }
   function decodeQr(bitmap){
-    if(bitmap.width*bitmap.height>40000000||Math.max(bitmap.width,bitmap.height)>10000)throw new Error('Картинка слишком большая. Обрежь её до области QR, оставив отступ по краям.');
+    if(bitmap.width*bitmap.height>40000000||Math.max(bitmap.width,bitmap.height)>10000)throw new Error('Image too large. Crop around the QR and leave a border.');
     const canvas=document.createElement('canvas'), maxSide=1800;
     const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
     canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
@@ -239,34 +266,35 @@ section{min-width:0;scroll-margin:16px}.tool{background:var(--accent);color:var(
     image.value='';
     issues.replaceChildren();fields.replaceChildren();
     issues.hidden=true;fields.hidden=true;
-    status.textContent='Загрузи QR или проверь ссылку вручную';
+    status.textContent='Load a QR or check a link.';
     status.className='status';
-    if(file.size>10*1024*1024){state('Файл больше 10 МБ. Сохрани QR отдельной картинкой.',true);return;}
-    state('Считываю QR…');
+    if(file.size>10*1024*1024){state('File exceeds 10 MB. Try a smaller image.',true);return;}
+    state('Reading QR…');
     let bitmap;
     try{
       bitmap=await bitmapFor(file);
       if(current!==requestId)return;
       const data=decodeQr(bitmap);
-      if(!data)throw new Error('QR не найден. Попробуй исходное изображение или обрежь скриншот до одного чёткого QR, оставив белый край.');
-      if(data.length>4096)throw new Error('Содержимое QR длиннее 4096 символов.');
+      if(!data)throw new Error('No QR found. Try a clear image with a border.');
+      if(data.length>4096)throw new Error('QR content exceeds 4096 characters.');
       uri.value=data;
-      state('QR считан. Смотри результат проверки.');
+      state('QR read. See result.');
       render();reveal();
-    }catch(error){if(current===requestId)state((error instanceof Error&&error.message)||'Не удалось считать QR.',true);}
+    }catch(error){if(current===requestId)state((error instanceof Error&&error.message)||'Could not read the QR.',true);}
     finally{bitmap?.close();}
   });
   uri.addEventListener('input',()=>{requestId++;state('');});
-  function reveal(){ const box=document.getElementById("report"); const top=box.getBoundingClientRect().top; if(top>window.innerHeight-175||top<0){ const motion=matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"; box.scrollIntoView({behavior:motion,block:"start"}); } }
+  function reveal(){ const box=document.getElementById("report"); const top=box.getBoundingClientRect().top; if(top>window.innerHeight-175||top<0){ const motion=(motionPaused||motionQuery.matches)?"instant":"smooth"; box.scrollIntoView({behavior:motion,block:"start"}); } }
   function render(){
     const result=qrDoctor.analyze(uri.value,network.value);
     issues.replaceChildren();fields.replaceChildren();
-    result.errors.forEach(x=>{const li=add(issues,'li',x,'error');add(li,'span',qrDoctor.advice(x,result.fields['Сеть']),'tip');});
+    result.errors.forEach(x=>{const li=add(issues,'li',x,'error');add(li,'span',qrDoctor.advice(x,result.fields['Network']),'tip');});
     result.warnings.forEach(x=>add(issues,'li',x,'warn'));
     Object.entries(result.fields).forEach(([k,v])=>{add(fields,'dt',k);add(fields,'dd',v);});
     issues.hidden=!issues.children.length;fields.hidden=!fields.children.length;
-    status.textContent=result.errors.length?'Нужно исправить запрос':result.warnings.length?'Запрос разобран с оговорками':'Базовые проверки пройдены';
+    status.textContent=result.errors.length?'Issues found':result.warnings.length?'Checked with warnings':'Basic checks passed';
     status.className='status '+(result.errors.length?'bad':'ok');
+    pulse=!pulse;report.dataset.pulse=pulse?'a':'b';
   }
   form.addEventListener('submit',e=>{e.preventDefault();render();reveal();});
   network.addEventListener('change',()=>{if(uri.value.trim())render();});
