@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
-const source=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('./qr-doctor.html',import.meta.url),'utf8');
 const block=source.match(/  let shieldpayDemoPayload = [\s\S]+?(?=  form.addEventListener)/)[0];
 const origin='https://tanosteam.vercel.app', listeners={}, el={};
 const make=()=>({children:[],replaceChildren(){this.children=[];},addEventListener:(k,v)=>{listeners[k]=v;}});
