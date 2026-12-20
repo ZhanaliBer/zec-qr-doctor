@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
-const script = fs.readFileSync(new URL('./index.html',import.meta.url),'utf8').match(/<script id="inspector">([\s\S]*?)<\/script>/)[1];
+const script = fs.readFileSync(new URL('./qr-doctor.html',import.meta.url),'utf8').match(/<script id="inspector">([\s\S]*?)<\/script>/)[1];
 const sandbox={atob,btoa,TextDecoder}; vm.runInNewContext(script,sandbox);
 const {analyze:f,sample:s,advice}=sandbox.qrDoctor;
 const address=s.split('?')[0];
